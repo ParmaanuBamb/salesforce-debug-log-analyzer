@@ -1,20 +1,22 @@
-def analyze(events):
+from collections import Counter
 
-    result = {
-        "soql": 0,
-        "dml": 0,
-        "flows": 0
-    }
+def detect_recursion(triggers, flows):
 
-    for event in events:
+    warnings = []
 
-        if "SOQL_EXECUTE_BEGIN" in event:
-            result["soql"] += 1
+    trigger_counts = Counter(triggers)
+    flow_counts = Counter(flows)
 
-        if "DML_BEGIN" in event:
-            result["dml"] += 1
+    for trigger, count in trigger_counts.items():
+        if count > 1:
+            warnings.append(
+                f"⚠ Trigger {trigger} executed {count} times (possible recursion)"
+            )
 
-        if "FLOW_START" in event:
-            result["flows"] += 1
+    for flow, count in flow_counts.items():
+        if count > 1:
+            warnings.append(
+                f"⚠ Flow {flow} executed {count} times (possible recursion)"
+            )
 
-    return result
+    return warnings

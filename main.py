@@ -1,11 +1,11 @@
 from src.parser import parse_log
-from src.analyzer import analyze
-from src.report import generate_report
+from src.analyzer import detect_recursion
 
-log_file = "logs/sample_log.txt"
+triggers, flows = parse_log("logs/sample_log.txt")
 
-events = parse_log(log_file)
+warnings = detect_recursion(triggers, flows)
 
-analysis = analyze(events)
+print("\n=== Recursion Detection ===")
 
-generate_report(analysis)
+for w in warnings:
+    print(w)
